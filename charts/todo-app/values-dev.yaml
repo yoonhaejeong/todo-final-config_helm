@@ -3,7 +3,7 @@ environment: dev
 
 image:
   repository: asia-northeast3-docker.pkg.dev/project-28e51140-f0a1-4988-9e4/haeyoonjeong-repo/todo-gemini-agent-final
-  tag: "final-20213145@sha256:ac4ca4683d1d20ca34a624b0863ff086b7ebdf76152de56b963d52cc08d1b587"   # 문제 2 의 Digest 고정 (문제 6 에서 5-2 이미지 <커밋SHA>@sha256 로 교체)
+  tag: "89a0410bec8f77ea4d5168117d3c71c552d946db@sha256:aaabdf8a5f54ae4b7374c4dc48fcd0aed1d678507d03e1f2e12964bc31ddc10c"   # 5-2 secure-build-publish 가 AR 에 push 한 이미지 (digest 고정)
 
 cleanup:
   removeEnvs: ""               # 3 환경 동시 유지 (PostSync 정리 Hook 미사용)
