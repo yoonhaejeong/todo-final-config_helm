@@ -5,25 +5,34 @@
 # Argo CD 가 기존 리소스를 그대로 이어받는다 (새로 만들고 지우지 않음).
 fullnameOverride: todo-app
 
+# 모든 리소스에 student-id 라벨
+studentId: "20213145"
+
 # 환경 라벨 app.kubernetes.io/environment 값 (envs/<env>/values.yaml 에서 지정)
 environment: ""
 
 image:
   # 태그(:xxx) 없이 이름만. App 저장소 promote job 의 env.IMAGE 와 같아야 한다
-  repository: ghcr.io/cstpeace0191/todo-gemini-agent-workflow
-  # 반드시 커밋 SHA. envs/<env>/values.yaml 에서 덮어쓴다 (비어 있으면 렌더링 실패)
-  tag: ""
+  repository: asia-northeast3-docker.pkg.dev/project-28e51140-f0a1-4988-9e4/haeyoonjeong-repo/todo-gemini-agent-final
+  # tag 는 기본값 없음 — values-<env>.yaml 에서 "<태그>@sha256:..." (Digest 고정) 으로 지정 (schema 필수)
   pullPolicy: IfNotPresent
 
-replicaCount: 1               # SQLite 파일 DB → 파드 1개
+replicaCount: 1               # SQLite 파일 DB → 파드 1개 (schema: 1~10 정수)
+
+# autoscaling.enabled: true 일 때만 HPA 생성 (Deployment.replicas 는 렌더링하지 않음)
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 50
 
 # Sync 성공 후 이전 단계 앱을 삭제하는 PostSync Hook (비어 있으면 렌더링하지 않음)
 #   envs/stg  : removeEnvs: "dev"
 #   envs/prod : removeEnvs: "dev stg"      (공백으로 구분, 이미 없는 앱은 건너뜀)
 cleanup:
   removeEnvs: ""
-  appSetName: todo-helm                      # Hook 이 elements 를 고칠 ApplicationSet
-  appPrefix: todo-app-claude-agent-helm      # 삭제할 Application 이름 = <appPrefix>-<env>
+  appSetName: todo-20213145                  # Hook 이 elements 를 고칠 ApplicationSet
+  appPrefix: todo-20213145                   # 삭제할 Application 이름 = <appPrefix>-<env>
   image: alpine/k8s:1.33.13               # kubectl + sh (클러스터 버전 1.33 에 맞춤)
 
 service:

@@ -18,6 +18,8 @@ app.kubernetes.io/name: {{ include "todo-app.fullname" . }}
 app.kubernetes.io/environment: {{ . }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+student-id: {{ .Values.studentId | quote }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- end -}}
 
@@ -28,4 +30,14 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- fail "image.tag 에 latest 는 쓸 수 없습니다 — 커밋 SHA 를 쓰세요" -}}
 {{- end -}}
 {{- printf "%s:%s" .Values.image.repository (toString $tag) -}}
+{{- end -}}
+
+
+{{/* Pod 템플릿 라벨 = selector 라벨 + student-id (selector 자체는 immutable 이라 그대로) */}}
+{{- define "todo-app.podLabels" -}}
+{{ include "todo-app.selectorLabels" . }}
+student-id: {{ .Values.studentId | quote }}
+{{- with .Values.environment }}
+app.kubernetes.io/environment: {{ . }}
+{{- end }}
 {{- end -}}
